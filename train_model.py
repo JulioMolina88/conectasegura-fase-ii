@@ -19,8 +19,9 @@ FEATURES = [
 ]
 
 
-def main() -> None:
-    X, y = make_classification(
+def generar_datos():
+    """Genera datos sintéticos para la demostración académica."""
+    return make_classification(
         n_samples=6000,
         n_features=len(FEATURES),
         n_informative=5,
@@ -30,6 +31,10 @@ def main() -> None:
         flip_y=0.03,
         random_state=42,
     )
+
+
+def main() -> None:
+    X, y = generar_datos()
 
     model = RandomForestClassifier(
         n_estimators=300,
