@@ -8,8 +8,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY train_model.py .
-RUN python train_model.py
+COPY model/modelo_conectasegura.joblib model/modelo_conectasegura.joblib
 
 COPY app.py .
 
