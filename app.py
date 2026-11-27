@@ -3,8 +3,10 @@ from pathlib import Path
 
 import joblib
 import numpy as np
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel, Field
+import logging
+import time
 
 
 MODEL_PATH = Path("model/modelo_conectasegura.joblib")
@@ -22,6 +24,31 @@ app = FastAPI(
     description="API academica para clasificar el riesgo de llamadas fraudulentas.",
 )
 
+logger = logging.getLogger("uvicorn.error")
+
+
+@app.middleware("http")
+async def registrar_solicitud(request: Request, call_next):
+    inicio = time.perf_counter()
+    codigo_estado = 500
+
+    try:
+        respuesta = await call_next(request)
+        codigo_estado = respuesta.status_code
+        return respuesta
+    finally:
+        duracion_ms = (time.perf_counter() - inicio) * 1000
+
+        rutas_conocidas = {"/", "/health", "/predict", "/docs", "/openapi.json"}
+        ruta = request.url.path if request.url.path in rutas_conocidas else "/otra-ruta"
+
+        logger.info(
+            "Monitoreo | metodo=%s | ruta=%s | estado=%s | duracion_ms=%.2f",
+            request.method,
+            ruta,
+            codigo_estado,
+            duracion_ms,
+        )
 
 class LlamadaEntrada(BaseModel):
     frecuencia_llamadas_24h: float = Field(..., ge=0, le=1000)
