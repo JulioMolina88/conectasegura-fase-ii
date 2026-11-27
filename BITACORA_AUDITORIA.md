@@ -1,0 +1,54 @@
+# Bitácora de auditoría - ConectaSegura
+
+## 1. Propósito
+
+Esta bitácora documenta eventos relevantes del desarrollo y la
+operación de prueba de ConectaSegura. Su finalidad es facilitar la
+trazabilidad entre el código, el pipeline y el modelo generado.
+
+## 2. Registro de cambios
+
+| Fecha y hora | Commit | Cambio | Resultado |
+|---|---|---|---|
+| 2026-11-27 14:26:01 -0600 | `9da0822` | Se agregó el monitoreo de solicitudes a la API. | El cambio se subió a GitHub y la ejecución #8 del pipeline terminó correctamente. |
+
+## 3. Evidencia de ejecución
+
+- Pipeline: GitHub Actions, ejecución #8.
+- Trabajo: **Pruebas y construcción Docker**.
+- Resultado observado: ejecución exitosa.
+- Actividades: generación del modelo de demostración, pruebas
+  automatizadas, construcción de la imagen Docker, comprobación
+  temporal de la API y almacenamiento del modelo como artefacto.
+- Advertencia: `actions/upload-artifact@v4` mostró un aviso
+  relacionado con la transición de Node.js 20 a Node.js 24; no
+  impidió completar la ejecución.
+
+## 4. Monitoreo de la API
+
+En una prueba local con Docker se consultó `GET /health`. El registro
+mostró el estado HTTP `200` y una duración de `0.90 ms`.
+
+La API registra el método, la ruta reconocida o `/otra-ruta`, el
+código de respuesta y la duración. El registro de monitoreo no
+incluye el cuerpo de la solicitud.
+
+La duración observada corresponde a una sola solicitud y no debe
+interpretarse como una medición general de rendimiento.
+
+## 5. Modelo y artefacto
+
+- El modelo de demostración se entrena con datos sintéticos.
+- El pipeline guarda el modelo como artefacto asociado a la ejecución.
+- El nombre del artefacto incorpora el identificador del commit.
+- La retención configurada es de 14 días; si se requiere conservarlo
+  más tiempo, debe descargarse antes de que expire.
+
+## 6. Alcance y limitaciones
+
+Esta es una bitácora manual de trazabilidad básica. No constituye
+un sistema automático de auditoría ni garantiza almacenamiento
+persistente de registros o alertas.
+
+La prueba de despliegue del pipeline es temporal. El modelo no ha
+sido validado con llamadas reales y su uso es académico.
