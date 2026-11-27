@@ -52,3 +52,17 @@ persistente de registros o alertas.
 
 La prueba de despliegue del pipeline es temporal. El modelo no ha
 sido validado con llamadas reales y su uso es académico.
+
+## 7. Prueba local de tiempos de respuesta
+
+Se realizaron 10 solicitudes consecutivas al endpoint GET /health
+desde el equipo local hacia un contenedor Docker.
+
+- Respuestas HTTP 200: 10 de 10.
+- Tiempo total promedio medido con curl: 3.354 ms.
+- Tiempo mínimo: 1.730 ms.
+- Tiempo máximo: 12.818 ms.
+
+Los tiempos incluyen el recorrido local de la solicitud y la
+respuesta. Esta prueba pequeña no evalúa carga concurrente ni
+el rendimiento del endpoint de predicción.
