@@ -35,29 +35,7 @@ jobs:
 
       - name: Construir imagen Docker
         run: docker build -t conectasegura-api:ci .
-      
-      - name: Probar despliegue temporal de la API
-        run: |
-          docker run -d --rm \
-            --name conectasegura-ci \
-            -p 127.0.0.1:18000:8000 \
-            conectasegura-api:ci
 
-          trap 'docker stop conectasegura-ci || true' EXIT
-
-          for intento in {1..30}; do
-            if curl --fail --silent http://127.0.0.1:18000/health; then
-              echo ""
-              echo "La API respondió correctamente."
-              exit 0
-            fi
-            sleep 2
-          done
-
-          echo "La API no respondió dentro del tiempo esperado."
-          docker logs conectasegura-ci
-          exit 1
-            
       - name: Guardar modelo como artefacto
         uses: actions/upload-artifact@v4
         with:
@@ -65,3 +43,52 @@ jobs:
           path: model/modelo_conectasegura.joblib
           if-no-files-found: error
           retention-days: 14
+
+      - name: Exportar imagen Docker
+        run: docker save -o conectasegura-api.tar conectasegura-api:ci
+
+      - name: Guardar imagen para despliegue simulado
+        uses: actions/upload-artifact@v4
+        with:
+          name: imagen-conectasegura-${{ github.sha }}
+          path: conectasegura-api.tar
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+
+  despliegue-simulado:
+    name: Despliegue simulado
+    needs: pruebas-y-docker
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar imagen Docker
+        uses: actions/download-artifact@v4
+        with:
+          name: imagen-conectasegura-${{ github.sha }}
+          path: imagen
+
+      - name: Cargar imagen Docker
+        run: docker load -i imagen/conectasegura-api.tar
+
+      - name: Iniciar y verificar la API
+        run: |
+          docker run -d --rm \
+            --name conectasegura-simulado \
+            -p 127.0.0.1:18000:8000 \
+            conectasegura-api:ci
+
+          trap 'docker stop conectasegura-simulado || true' EXIT
+
+          for intento in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:18000/health; then
+              echo ""
+              echo "Despliegue simulado verificado correctamente."
+              exit 0
+            fi
+            sleep 2
+          done
+
+          echo "La API no respondió dentro del tiempo esperado."
+          docker logs conectasegura-simulado
+          exit 1
