@@ -66,3 +66,24 @@ desde el equipo local hacia un contenedor Docker.
 Los tiempos incluyen el recorrido local de la solicitud y la
 respuesta. Esta prueba pequeña no evalúa carga concurrente ni
 el rendimiento del endpoint de predicción.
+
+## 8. Despliegue simulado independiente
+
+Se actualizó el pipeline de GitHub Actions para separar las pruebas y la
+construcción de la imagen Docker del despliegue simulado.
+
+En la ejecución #11:
+
+- El trabajo de pruebas y construcción finalizó correctamente.
+- La imagen Docker se guardó como artefacto y se descargó en un segundo trabajo.
+- El segundo trabajo cargó la imagen e inició temporalmente la API.
+- La consulta al endpoint `GET /health` devolvió `"status":"ok"`.
+- El despliegue simulado se verificó correctamente.
+- El contenedor se detuvo al finalizar la verificación.
+
+La ejecución completa duró 1 minuto y 20 segundos y generó dos artefactos:
+el modelo y la imagen Docker. Se mostraron advertencias que no impidieron
+finalizar el proceso.
+
+Esta prueba se realizó en un entorno temporal de GitHub Actions. No
+representa un despliegue permanente ni un entorno de producción.
