@@ -35,6 +35,28 @@ jobs:
 
       - name: Construir imagen Docker
         run: docker build -t conectasegura-api:ci .
+      
+      - name: Probar despliegue temporal de la API
+        run: |
+          docker run -d --rm \
+            --name conectasegura-ci \
+            -p 127.0.0.1:18000:8000 \
+            conectasegura-api:ci
+
+          trap 'docker stop conectasegura-ci || true' EXIT
+
+          for intento in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:18000/health; then
+              echo ""
+              echo "La API respondió correctamente."
+              exit 0
+            fi
+            sleep 2
+          done
+
+          echo "La API no respondió dentro del tiempo esperado."
+          docker logs conectasegura-ci
+          exit 1
             
       - name: Guardar modelo como artefacto
         uses: actions/upload-artifact@v4
